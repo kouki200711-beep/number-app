@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ナンバー照会アプリ</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin: 6px 0;
+      font-size: 17px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 1px 5px #ccc;
+      cursor: pointer;
+    }
+.buttonArea {
+  display: flex;
+  gap: 6px;
+}
+
+.editCar,
+.deleteCar {
+  width: auto;
+  padding: 4px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+    button:hover {
+      background: #eee;
+    }
+
+    .back {
+      background: #ddd;
+    }
+
+    .number {
+      padding: 15px;
+      margin: 8px 0;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 5px #ccc;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  🚗 ナンバー照会アプリ
+</header>
+
+<main>
+
+  <!-- 地域選択 -->
+  <section id="areas">
+    <button id="openRegister">＋ ナンバー登録</button>
+    <h2>地域を選択</h2>
+
+    <button data-area="姫路">姫路</button>
+    <button data-area="神戸">神戸</button>
+    <button data-area="大阪">大阪</button>
+    <button data-area="岡山">岡山</button>
+    <button data-area="その他">その他</button>
+  </section>
+
+
+  <!-- 分類番号選択 -->
+  <section id="classes" class="hidden">
+    <button class="back" id="backArea">← 戻る</button>
+
+    <h2 id="areaTitle"></h2>
+
+    <button data-class="300">300番代</button>
+<button data-class="500">500番代</button>
+<button data-class="580">580番代</button>
+  </section>
+
+
+  <!-- ナンバー一覧 -->
+  <section id="numbers" class="hidden">
+    <button class="back" id="backClass">← 戻る</button>
+
+    <h2 id="numberTitle"></h2>
+
+    <div id="numberList"></div>
+  </section>
+
+<!-- ナンバー登録 -->
+<section id="register" class="hidden">
+
+  <button class="back" id="backRegister">← 戻る</button>
+
+  <h2>＋ ナンバー登録</h2>
+
+  <label>地域</label>
+  <select id="inputArea">
+    <option>姫路</option>
+    <option>神戸</option>
+    <option>大阪</option>
+    <option>岡山</option>
+    <option>その他</option>
+  </select>
+
+  <label>分類番号</label>
+  <input id="inputNumber" placeholder="例：300">
+
+  <label>ひらがな</label>
+  <input id="inputKana" placeholder="例：あ">
+
+  <label>番号</label>
+  <input id="inputPlate" placeholder="例：12-34">
+
+  <label>車種</label>
+  <input id="inputCar" placeholder="例：クラウンアスリート">
+
+  <label>色</label>
+  <input id="inputColor" placeholder="例：白">
+
+  <label>メモ</label>
+  <textarea id="inputMemo" placeholder="メモ"></textarea>
+
+  <button id="saveCar">登録する</button>
+
+</section>
+
+</main>
+
+
+<script>
+// 登録画面を開く
+document.getElementById("openRegister").addEventListener("click", () => {
+  areas.classList.add("hidden");
+  register.classList.remove("hidden");
+});
+
+// 登録画面から戻る
+document.getElementById("backRegister").addEventListener("click", () => {
+  register.classList.add("hidden");
+  areas.classList.remove("hidden");
+});
+let editingCar = null;
+// ナンバーを登録
+document.getElementById("saveCar").addEventListener("click", () => {
+if (editingCar) {
+  editingCar.area = document.getElementById("inputArea").value;
+  editingCar.number = document.getElementById("inputNumber").value;
+
+  editingCar.plate =
+    document.getElementById("inputKana").value + " " +
+    document.getElementById("inputPlate").value;
+
+  editingCar.car = document.getElementById("inputCar").value;
+  editingCar.color = document.getElementById("inputColor").value;
+  editingCar.memo = document.getElementById("inputMemo").value;
+
+  localStorage.setItem("cars", JSON.stringify(cars));
+
+  alert("ナンバーを編集しました！");
+
+  editingCar = null;
+
+  register.classList.add("hidden");
+  areas.classList.remove("hidden");
+
+  return;
+}
+  const newCar = {
+    area: document.getElementById("inputArea").value,
+    number: document.getElementById("inputNumber").value,
+    plate:
+      document.getElementById("inputKana").value +
+      " " +
+      document.getElementById("inputPlate").value,
+    car: document.getElementById("inputCar").value,
+    color: document.getElementById("inputColor").value,
+    memo: document.getElementById("inputMemo").value
+  };
+
+  cars.push(newCar);
+localStorage.setItem("cars", JSON.stringify(cars));
+  alert("ナンバーを登録しました！");
+
+  // 入力欄を空にする
+  document.getElementById("inputNumber").value = "";
+  document.getElementById("inputKana").value = "";
+  document.getElementById("inputPlate").value = "";
+  document.getElementById("inputCar").value = "";
+  document.getElementById("inputColor").value = "";
+  document.getElementById("inputMemo").value = "";
+
+  register.classList.add("hidden");
+  areas.classList.remove("hidden");
+});
+  // 登録しているナンバー
+  let cars = JSON.parse(localStorage.getItem("cars")) || [
+      {
+      area: "姫路",
+      number: "300",
+      plate: "あ 12-34",
+      car: "クラウンアスリート",
+      color: "白"
+    },
+    {
+      area: "姫路",
+      number: "300",
+      plate: "さ 56-78",
+      car: "プリウス",
+      color: "黒"
+    },
+    {
+      area: "姫路",
+      number: "500",
+      plate: "た 11-22",
+      car: "軽自動車",
+      color: "白"
+    }
+  ];
+
+
+  let selectedArea = "";
+  let selectedClass = "";
+
+
+  const areas = document.getElementById("areas");
+  const classes = document.getElementById("classes");
+  const numbers = document.getElementById("numbers");
+const register = document.getElementById("register");
+  const areaTitle = document.getElementById("areaTitle");
+  const numberTitle = document.getElementById("numberTitle");
+  const numberList = document.getElementById("numberList");
+
+
+  // 地域を選択
+  document.querySelectorAll("[data-area]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      selectedArea = button.dataset.area;
+
+      areaTitle.textContent = selectedArea;
+
+      areas.classList.add("hidden");
+      classes.classList.remove("hidden");
+
+    });
+
+  });
+
+
+  // 分類番号を選択
+  document.querySelectorAll("[data-class]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      selectedClass = button.dataset.class;
+
+      numberTitle.textContent =
+        selectedArea + " " + selectedClass;
+
+      numberList.innerHTML = "";
+
+      const classStart = Number(selectedClass);
+
+const results = cars.filter(car => {
+  const carNumber = Number(car.number);
+
+  return (
+    car.area === selectedArea &&
+    carNumber >= classStart &&
+    carNumber < classStart + 100
+  );
+});
+
+
+      if (results.length === 0) {
+
+        numberList.innerHTML =
+          "<p>登録されているナンバーはありません。</p>";
+
+      } else {
+
+        results.forEach(car => {
+
+          const div = document.createElement("div");
+
+          div.className = "number";
+
+  div.innerHTML = `
+  <strong>${car.area} ${car.number} ${car.plate}</strong>
+  <br>
+  車種：${car.car}
+  <br>
+  色：${car.color}
+  <br>
+  メモ：${car.memo || "なし"}
+  <br><br>
+  <div class="buttonArea">
+  <button class="editCar">編集</button>
+  <button class="deleteCar">削除</button>
+</div>
+`;
+
+          numberList.appendChild(div);
+          div.querySelector(".editCar").addEventListener("click", () => {
+  editingCar = car;
+  document.getElementById("inputArea").value = car.area;
+  document.getElementById("inputNumber").value = car.number;
+
+  const plateParts = car.plate.split(" ");
+  document.getElementById("inputKana").value = plateParts[0] || "";
+  document.getElementById("inputPlate").value = plateParts[1] || "";
+
+  document.getElementById("inputCar").value = car.car;
+  document.getElementById("inputColor").value = car.color;
+  document.getElementById("inputMemo").value = car.memo || "";
+
+  numbers.classList.add("hidden");
+  register.classList.remove("hidden");
+});
+div.querySelector(".deleteCar").addEventListener("click", () => {
+  if (confirm("このナンバーを削除しますか？")) {
+    const index = cars.indexOf(car);
+
+    if (index !== -1) {
+      cars.splice(index, 1);
+      localStorage.setItem("cars", JSON.stringify(cars));
+      div.remove();
+    }
+  }
+});
+        });
+
+      }
+
+
+      classes.classList.add("hidden");
+      numbers.classList.remove("hidden");
+
+    });
+
+  });
+
+
+  // 地域に戻る
+  document.getElementById("backArea").addEventListener("click", () => {
+
+    classes.classList.add("hidden");
+    areas.classList.remove("hidden");
+
+  });
+
+
+  // 分類番号に戻る
+  document.getElementById("backClass").addEventListener("click", () => {
+
+    numbers.classList.add("hidden");
+    classes.classList.remove("hidden");
+
+  });
+
+</script>
+
+</body>
+</html>
